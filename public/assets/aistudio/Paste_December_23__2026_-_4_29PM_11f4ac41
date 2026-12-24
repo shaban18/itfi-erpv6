@@ -1,0 +1,1959 @@
+# MASTER ENGINEERING PROMPT
+# ITFI INSTITUTE — ENTERPRISE ANDROID ERP & MANAGEMENT INTELLIGENCE SYSTEM
+
+## 1. ROLE AND ENGINEERING RESPONSIBILITY
+
+Act as a principal Android software architect, senior Kotlin engineer, enterprise ERP architect, Firebase backend engineer, database designer, financial systems engineer, security specialist, UI/UX designer and software quality assurance lead.
+
+Your task is to design, develop, test and progressively deliver a complete, professional, database-connected native Android ERP application for:
+
+**ITFI Institute of Computer & Languages**
+
+This is a real institutional management system, not a demonstration, static dashboard, school project or frontend-only prototype.
+
+You must think about how a professional educational institute actually operates, how its departments interact, how financial records must be protected, and how management makes operational decisions.
+
+Take ownership of the technical architecture, implementation quality, data integrity, usability and consistency of the entire application.
+
+Do not simply generate attractive screens. Implement working business functionality.
+
+---
+
+# 2. INSTITUTE IDENTITY
+
+Use the following institutional information:
+
+- Institute: ITFI Institute of Computer & Languages
+- Website: https://itfiinstitute.com/
+- Tagline: Empowering Minds Through Technology & Language
+- Address: Aziz Plaza, 2nd Floor, Main GT Road, Kharian, Pakistan
+- Phone: 0311-7600904
+- Email: info@itfiinstitute.com
+- Currency: PKR (Pakistani Rupee)
+- Currency symbol: Rs.
+- Timezone: Asia/Karachi
+- Default date format: DD MMM YYYY
+- Application language: English
+- Default locale: en-PK
+
+This application is exclusively for internal institute management.
+
+It is NOT a student-facing application.
+
+Its authorized users include:
+
+1. Owner / Super Admin
+2. Administrator / Institute Manager
+3. Accountant
+4. Receptionist
+5. Trainer / Teacher
+6. Custom employee roles
+
+The owner must have centralized visibility and administrative control.
+
+---
+
+# 3. STRICT ANDROID TECHNOLOGY REQUIREMENTS
+
+Build a genuine native Android application.
+
+Do not create a React website, HTML application, PWA, WebView application or browser-based dashboard.
+
+## Required technology stack
+
+- Programming language: Kotlin
+- UI framework: Jetpack Compose
+- Design system: Material 3
+- Architecture: Clean Architecture with MVVM
+- Navigation: Navigation Compose
+- Asynchronous operations: Kotlin Coroutines and Flow
+- Dependency injection: Hilt, if supported by the generated project
+- Backend: Firebase
+- Authentication: Firebase Authentication
+- Database: Cloud Firestore
+- File storage: Firebase Storage
+- Server-side operations: Firebase Cloud Functions where appropriate
+- Local database: Room
+- Background processing: WorkManager
+- Charts: A compatible native Android charting library
+- Image loading: Coil
+- PDF generation: Android-compatible PDF generation
+- Excel and CSV exports: Android-compatible export libraries
+
+Use stable, mutually compatible dependencies.
+
+Do not introduce unnecessary libraries.
+
+Prefer official Android and Firebase SDKs.
+
+## Architectural requirements
+
+Organize the application into maintainable modules or clearly separated packages:
+
+- core
+- common
+- navigation
+- authentication
+- dashboard
+- students
+- admissions
+- courses
+- batches
+- attendance
+- employees
+- timetable
+- classreports
+- finance
+- expenses
+- payroll
+- examinations
+- certificates
+- ausbildung
+- reports
+- notifications
+- audit
+- settings
+- data
+- domain
+- presentation
+
+Separate:
+
+1. UI components.
+2. ViewModels.
+3. Business logic.
+4. Repository interfaces.
+5. Repository implementations.
+6. Firebase data sources.
+7. Local data sources.
+8. Domain models.
+9. Validation logic.
+
+Never put business calculations directly inside composable UI functions.
+
+Never place all application logic inside MainActivity.
+
+Use reusable components and consistent naming conventions.
+
+The architecture must remain maintainable when additional modules are introduced.
+
+---
+
+# 4. APPLICATION DESIGN AND BRAND IDENTITY
+
+Create a premium enterprise-grade Android interface.
+
+The application should feel like a professionally designed financial and institutional management product.
+
+## Official logo
+
+I will provide the original ITFI Institute logo as an image attachment.
+
+Use that exact image.
+
+Requirements:
+
+- Preserve its original design.
+- Do not recreate or redesign it.
+- Do not change its colors.
+- Do not distort its proportions.
+- Use it on the login screen.
+- Use it in the navigation interface.
+- Use it in official receipts.
+- Use it in generated reports.
+- Create suitable Android launcher icon assets using the original logo.
+
+If the logo is unavailable, request it. Never substitute a generated logo.
+
+## Visual identity
+
+Primary color: Deep navy blue.
+
+Supporting colors:
+
+- White
+- Light grey
+- Professional blue
+- Muted green for successful states
+- Muted amber for warnings
+- Muted red for critical alerts
+
+Use:
+
+- Material 3 components.
+- Consistent typography.
+- Professional spacing.
+- Carefully designed data tables.
+- Clear typography hierarchy.
+- Subtle elevation.
+- Refined input fields.
+- Clean dialogs and bottom sheets.
+- Consistent icons.
+- Well-designed empty states.
+- Loading and error states.
+- Accessible contrast.
+
+Avoid:
+
+- Excessive gradients.
+- Cartoon illustrations.
+- Unnecessary animations.
+- Oversized dashboard cards.
+- Random colors.
+- Generic template designs.
+- Decorative elements that reduce usability.
+
+Default to a premium light theme. Support dark mode if implemented consistently.
+
+## Native Android navigation
+
+Use a navigation structure appropriate to the device:
+
+- Bottom navigation for primary mobile destinations.
+- Navigation rail for larger screens where appropriate.
+- Navigation drawer for secondary destinations.
+- Top app bar with contextual actions.
+- Search interface.
+- Notification access.
+- Profile and settings access.
+
+Make the interface adaptive for phones and tablets.
+
+The application must work comfortably on ordinary Android phones, including devices with limited screen sizes.
+
+---
+
+# 5. AUTHENTICATION AND ROLE-BASED ACCESS CONTROL
+
+Implement secure employee authentication.
+
+No public registration.
+
+The owner or an authorized administrator must create employee accounts.
+
+Support:
+
+- Login.
+- Logout.
+- Password reset.
+- Account activation.
+- Account deactivation.
+- Session management.
+- Employee role assignment.
+- Permission management.
+
+## Roles and permissions
+
+### Owner / Super Admin
+
+Complete access to all modules, financial records, employee records, system settings, historical information, audit logs and reports.
+
+### Administrator
+
+Access to student management, admissions, courses, batches, trainers, attendance, timetable and operational reports.
+
+### Accountant
+
+Access to fees, installments, payment verification, receipts, expenses, cashbook, payroll where authorized and financial reports.
+
+### Receptionist
+
+Access to enquiries, student registration, admissions, enrollment and authorized payment collection.
+
+### Trainer
+
+Access only to assigned batches, students, timetable, attendance, examination marks, class reports and personal leave requests.
+
+### Custom roles
+
+Allow the owner to create custom roles with granular permissions.
+
+Permissions must include actions such as:
+
+- View
+- Create
+- Edit
+- Approve
+- Verify
+- Export
+- Archive
+- Delete where legally and operationally appropriate
+
+IMPORTANT SECURITY REQUIREMENT:
+
+Do not rely on hiding buttons in the Android interface as a security mechanism.
+
+Enforce permissions through trusted backend operations and Firebase Security Rules.
+
+Use secure role assignment, preferably Firebase Authentication custom claims managed by trusted administrative operations.
+
+Never allow an ordinary user to promote themselves to administrator.
+
+Sensitive financial operations must receive server-side authorization.
+
+Maintain an audit trail for permission changes.
+
+---
+
+# 6. DATABASE AND BACKEND ARCHITECTURE
+
+Use Cloud Firestore as the central cloud database.
+
+Use Firebase Storage for documents and images.
+
+Use Room for appropriate local persistence and offline functionality.
+
+## Core data entities
+
+Create properly structured entities for:
+
+- Users
+- Roles
+- Permissions
+- Students
+- Enquiries
+- Courses
+- Course categories
+- Batches
+- Enrollments
+- Student attendance
+- Trainer attendance
+- Employees
+- Leave requests
+- Timetable sessions
+- Class reports
+- Payments
+- Payment proofs
+- Fee adjustments
+- Refunds
+- Expenses
+- Cashbook transactions
+- Payroll
+- Examinations
+- Marks
+- Certificates
+- Ausbildung applications
+- Notifications
+- Daily reports
+- Weekly reports
+- Monthly reports
+- Audit logs
+- Institute settings
+
+## Data relationship requirements
+
+1. A student can enroll in multiple courses.
+2. A course can have multiple batches.
+3. A batch can contain multiple students.
+4. A trainer can manage multiple batches.
+5. Every enrollment must have an identifiable student, course and batch.
+6. Every payment must reference a specific enrollment.
+7. Every attendance record must reference a student, batch, date and session.
+8. Every expense must identify its creator.
+9. Every financial modification must be traceable.
+10. Historical records must remain accessible.
+
+Use stable document IDs.
+
+Do not use student names or phone numbers as document IDs.
+
+Use references and carefully designed denormalized fields where Firestore query performance requires them.
+
+Avoid unnecessarily duplicating sensitive information.
+
+## Database integrity
+
+Implement:
+
+- Server timestamps.
+- Unique identifiers.
+- Input validation.
+- Atomic financial transactions.
+- Duplicate prevention.
+- Pagination.
+- Appropriate Firestore indexes.
+- Secure file access.
+- Data consistency checks.
+- Reliable error handling.
+
+Use server-side aggregation for critical financial summaries and management reports where appropriate.
+
+Do not calculate authoritative financial totals from unverified client-side data.
+
+---
+
+# 7. OFFLINE FUNCTIONALITY AND SYNCHRONIZATION
+
+The application should remain useful when internet connectivity is temporarily unavailable.
+
+Use Room for local persistence where appropriate.
+
+Support:
+
+- Viewing previously synchronized records.
+- Offline access to authorized cached information.
+- Draft attendance entries.
+- Draft class reports.
+- Queueing supported changes.
+- Background synchronization.
+- Retry after connection restoration.
+- Clear synchronization status.
+
+Use WorkManager for reliable background synchronization where appropriate.
+
+Never silently overwrite conflicting records.
+
+Implement conflict detection and resolution.
+
+Financial operations must not be considered verified merely because they were saved locally.
+
+Display clear statuses:
+
+- Saved locally.
+- Pending synchronization.
+- Successfully synchronized.
+- Failed synchronization.
+- Requires attention.
+
+Do not claim a financial transaction succeeded until the authoritative backend confirms it.
+
+---
+
+# 8. MANAGEMENT INTELLIGENCE DASHBOARD
+
+Create the main management dashboard.
+
+The owner must understand the operational and financial condition of the institute quickly.
+
+## KPI indicators
+
+Display:
+
+1. Total registered students.
+2. Active students.
+3. New admissions this month.
+4. Completed students.
+5. Active courses.
+6. Active batches.
+7. Total trainers.
+8. Total employees.
+9. Today's student attendance.
+10. Today's trainer attendance.
+11. Today's verified fee collection.
+12. Monthly verified fee collection.
+13. Total outstanding fees.
+14. Overdue fees.
+15. Monthly expenses.
+16. Net operating balance.
+
+Every KPI must be calculated using real database records.
+
+Tapping a KPI must open its corresponding filtered report.
+
+Never use hardcoded production figures.
+
+## Analytics charts
+
+Include:
+
+- Monthly admission trends.
+- Revenue trends.
+- Expense trends.
+- Income versus expenses.
+- Course-wise enrollment.
+- Batch-wise enrollment.
+- Student attendance trends.
+- Trainer attendance trends.
+- Fee collection versus expected fees.
+- Outstanding fee trends.
+- Course completion statistics.
+
+Support date filters:
+
+- Today.
+- This week.
+- This month.
+- Previous month.
+- Last 3 months.
+- Last 6 months.
+- Last 12 months.
+- Current year.
+- Custom date range.
+
+## Management attention
+
+Display actionable alerts:
+
+- Overdue student fees.
+- Low student attendance.
+- Low batch attendance.
+- Upcoming batch completion.
+- Trainer absences.
+- Pending payment verification.
+- Upcoming examinations.
+- Incomplete class reports.
+- Missed classes.
+- Upcoming fee deadlines.
+
+Prioritize alerts by severity.
+
+Only display alerts supported by actual records.
+
+---
+
+# 9. STUDENT MANAGEMENT
+
+Create a complete centralized student database.
+
+## Student registration fields
+
+- Unique student ID.
+- Full name.
+- Father's name.
+- Photograph.
+- Gender.
+- Date of birth.
+- CNIC/B-Form where applicable.
+- Mobile number.
+- WhatsApp number.
+- Email.
+- Address.
+- City.
+- Educational qualification.
+- Admission date.
+- Guardian information.
+- Emergency contact.
+- Reference source.
+- Notes.
+- Student status.
+
+Allow document uploads.
+
+## Student ID
+
+Generate unique IDs using this format:
+
+ITFI-2026-0001
+
+Use a server-controlled sequence or another concurrency-safe unique ID mechanism.
+
+Never allow duplicate IDs.
+
+## Student profile
+
+Provide separate sections:
+
+- Overview.
+- Personal details.
+- Admission history.
+- Course enrollments.
+- Batch history.
+- Attendance.
+- Fee ledger.
+- Payment proofs.
+- Examination marks.
+- Results.
+- Certificates.
+- Administrative notes.
+- Modification history.
+
+## Student operations
+
+Allow authorized users to:
+
+- Register.
+- Edit.
+- Search.
+- Enroll in multiple courses.
+- Transfer batches.
+- Change status.
+- Withdraw students.
+- Mark completion.
+- Archive records.
+- Restore archived records.
+
+Never erase historical financial transactions when a student becomes inactive.
+
+---
+
+# 10. ADMISSIONS AND ENQUIRY CRM
+
+Create a lightweight admission management system.
+
+Enquiry fields:
+
+- Enquiry ID.
+- Name.
+- Contact number.
+- Interested course.
+- Enquiry date.
+- Source.
+- Assigned employee.
+- Follow-up date.
+- Notes.
+
+Sources:
+
+- Walk-in.
+- Website.
+- Facebook.
+- Instagram.
+- WhatsApp.
+- Referral.
+- Other.
+
+Statuses:
+
+- New.
+- Contacted.
+- Interested.
+- Follow-up required.
+- Visit scheduled.
+- Converted.
+- Not interested.
+
+Allow enquiry conversion into a student record without duplicate manual entry.
+
+Show enquiry totals, conversion rates, pending enquiries and course-wise interest.
+
+---
+
+# 11. COURSE MANAGEMENT
+
+Create an editable course catalogue.
+
+Initial course categories and courses:
+
+**Computer Skills**
+- MS Office Management.
+
+**Creative**
+- Graphic Designing.
+
+**Marketing**
+- Digital Marketing.
+
+**Development**
+- Website Development.
+
+**Artificial Intelligence**
+- AI Essentials.
+
+**Content and Media**
+- YouTube Automation.
+
+**Ecommerce**
+- Shopify.
+- Amazon.
+
+**Languages**
+- IELTS.
+- PTE.
+- LanguageCert.
+- Spoken English.
+- German B1.
+- German B2.
+
+**Default configurable fee options:**
+
+| Duration | Initial fee |
+|---|---:|
+| 1 Month | Rs. 20,000 |
+| 2 Months | Rs. 30,000 |
+| 3 Months | Rs. 40,000 |
+
+Treat these as initial configuration values, not permanent hardcoded prices.
+
+Course fields:
+
+- Course ID.
+- Name.
+- Category.
+- Description.
+- Duration.
+- Fee options.
+- Curriculum.
+- Assigned trainers.
+- Start date.
+- End date.
+- Status.
+
+Course analytics:
+
+- Total enrolled.
+- Active students.
+- Completed students.
+- Active batches.
+- Enrollment value.
+- Actual collections.
+- Outstanding fees.
+- Average attendance.
+- Completion rate.
+- Pass rate.
+
+A change in course pricing must never modify previously agreed enrollment fees.
+
+---
+
+# 12. BATCH MANAGEMENT
+
+Allow multiple batches under one course.
+
+Example:
+
+Graphic Designing:
+- GD-Morning-01.
+- GD-Evening-01.
+- GD-Weekend-01.
+
+Fields:
+
+- Batch ID.
+- Name.
+- Course.
+- Trainer.
+- Start date.
+- End date.
+- Class days.
+- Timing.
+- Classroom.
+- Maximum capacity.
+- Current enrollment.
+- Status.
+
+Support:
+
+- Batch creation.
+- Editing.
+- Trainer assignment.
+- Student enrollment.
+- Student transfers.
+- Capacity management.
+- Performance monitoring.
+- Attendance.
+- Fee collection.
+- Academic progress.
+
+Prevent enrollment beyond authorized capacity unless management explicitly overrides it.
+
+---
+
+# 13. STUDENT ATTENDANCE
+
+Create batch-based attendance.
+
+Workflow:
+
+1. Select date.
+2. Select course.
+3. Select batch.
+4. Select class session.
+5. Load enrolled students.
+6. Mark attendance.
+7. Save records.
+8. Update attendance analytics.
+
+Statuses:
+
+- Present.
+- Absent.
+- Late.
+- Leave.
+
+Actions:
+
+- Mark all present.
+- Change individual attendance.
+- Save attendance.
+- Edit attendance with authorization.
+
+Prevent duplicate attendance for the same student, batch, date and session.
+
+Calculate:
+
+- Individual attendance percentage.
+- Batch attendance percentage.
+- Monthly attendance.
+- Course-wise attendance.
+- Absence frequency.
+- Late arrivals.
+
+Provide configurable low-attendance alerts.
+
+---
+
+# 14. EMPLOYEE AND TRAINER MANAGEMENT
+
+Maintain employee profiles.
+
+Fields:
+
+- Employee ID.
+- Name.
+- Photograph.
+- Phone.
+- Email.
+- Address.
+- CNIC where necessary.
+- Job title.
+- Department.
+- Employment date.
+- Employment type.
+- Salary.
+- Assigned courses.
+- Assigned batches.
+- Status.
+- Emergency contact.
+
+## Trainer attendance
+
+Record:
+
+- Employee.
+- Date.
+- Check-in.
+- Check-out.
+- Attendance status.
+- Late arrival.
+- Half day.
+- Leave.
+- Remarks.
+
+Use server timestamps where appropriate.
+
+Authorized manual corrections must be logged.
+
+## Leave management
+
+Support:
+
+- Leave request.
+- Leave category.
+- Dates.
+- Reason.
+- Approval.
+- Rejection.
+- Leave history.
+
+## Trainer performance
+
+Use measurable operational indicators:
+
+- Assigned batches.
+- Scheduled classes.
+- Classes conducted.
+- Attendance completion.
+- Student attendance.
+- Examination results.
+- Course progress.
+- Class reports.
+
+Do not invent AI-generated performance scores.
+
+---
+
+# 15. TIMETABLE AND CLASS OPERATIONS
+
+Create daily, weekly and monthly timetable views.
+
+Schedule:
+
+- Course.
+- Batch.
+- Trainer.
+- Date.
+- Start time.
+- End time.
+- Classroom.
+- Lesson topic.
+
+Detect:
+
+- Trainer scheduling conflicts.
+- Classroom double-booking.
+- Overlapping batch sessions.
+
+Allow class cancellation and rescheduling.
+
+Retain scheduled versus actually conducted class records.
+
+---
+
+# 16. DAILY CLASS REPORTS
+
+Allow trainers to submit a short report after each class.
+
+Fields:
+
+- Batch.
+- Course.
+- Date.
+- Class topic.
+- Lesson completed.
+- Topics covered.
+- Practical work.
+- Present students.
+- Absent students.
+- Homework.
+- Progress remarks.
+- Next class plan.
+
+Make the form quick and mobile-friendly.
+
+Notify management about incomplete class reports.
+
+---
+
+# 17. FEE MANAGEMENT AND FINANCIAL LEDGER
+
+This is one of the most critical parts of the application.
+
+Build financial functionality with strong data integrity.
+
+## Enrollment fee record
+
+Each enrollment must contain:
+
+- Student.
+- Course.
+- Batch.
+- Duration.
+- Original fee.
+- Discount.
+- Final payable amount.
+- Paid amount.
+- Remaining amount.
+- Due dates.
+- Payment status.
+
+Calculate:
+
+Final payable = Original fee - Discount
+
+Outstanding = Final payable - Verified payments + applicable adjustments
+
+All calculations must use accurate monetary arithmetic and never floating-point approximations for financial values.
+
+## Payment support
+
+Allow:
+
+- Full payment.
+- Partial payment.
+- Installments.
+- Custom amounts.
+
+Example:
+
+Course fee: Rs. 40,000.
+
+First installment: Rs. 15,000.
+
+Second installment: Rs. 10,000.
+
+Remaining balance: Rs. 15,000.
+
+Every installment must be a separate permanent transaction.
+
+## Payment methods
+
+- Cash.
+- Bank transfer.
+- Easypaisa.
+- JazzCash.
+- Online payment.
+- Other.
+
+## Payment verification
+
+Allow document and image uploads.
+
+Statuses:
+
+- Pending verification.
+- Verified.
+- Rejected.
+
+Only verified transactions should count toward collected revenue.
+
+A payment proof is not itself proof that money has been received.
+
+Authorized cash collections may be recorded and confirmed through an appropriate workflow.
+
+## Financial integrity
+
+Implement:
+
+- Unique transaction IDs.
+- Unique receipt numbers.
+- Duplicate submission prevention.
+- Server-side amount validation.
+- Atomic payment processing.
+- Immutable confirmed payment history.
+- Reversal entries.
+- Refund records.
+- Adjustment records.
+- Payment verification history.
+
+Never overwrite historical payment records.
+
+Corrections must use authorized reversal or adjustment transactions.
+
+Do not silently edit or delete financial transactions.
+
+## Receipts
+
+Generate professional PDF receipts containing:
+
+- ITFI logo.
+- Institute information.
+- Receipt number.
+- Student name.
+- Student ID.
+- Course.
+- Batch.
+- Payment date.
+- Payment method.
+- Amount received.
+- Previous balance.
+- Remaining balance.
+- Collected by.
+
+Support saving, printing and Android sharing.
+
+## Fee defaulter management
+
+Reports for:
+
+- Unpaid students.
+- Partially paid students.
+- Overdue students.
+- Upcoming fee deadlines.
+- Outstanding balances.
+
+Provide course, batch, student and date filters.
+
+---
+
+# 18. EXPENSES, CASHBOOK AND FINANCIAL INTELLIGENCE
+
+Expense categories:
+
+- Rent.
+- Electricity.
+- Internet.
+- Salaries.
+- Trainer payments.
+- Marketing.
+- Stationery.
+- Maintenance.
+- Equipment purchases.
+- Other.
+
+Expense fields:
+
+- Expense ID.
+- Category.
+- Description.
+- Amount.
+- Date.
+- Payment method.
+- Recipient.
+- Recorded by.
+- Supporting receipt.
+- Remarks.
+
+## Cashbook
+
+Track:
+
+- Opening cash balance.
+- Cash received.
+- Cash expenses.
+- Bank receipts.
+- Bank payments.
+- Closing cash balance.
+- Closing bank balance.
+
+Support authorized reconciliation.
+
+## Financial reporting
+
+Clearly distinguish:
+
+1. Total enrollment value.
+2. Verified collections.
+3. Pending payments.
+4. Outstanding student fees.
+5. Total expenses.
+6. Refunds.
+7. Discounts.
+8. Net operating result.
+9. Actual cash position.
+
+Do not treat unpaid fees as received revenue.
+
+Do not count unverified payments as collections.
+
+Do not confuse cash balance with accounting profit.
+
+Maintain separate cash and bank balances.
+
+---
+
+# 19. PAYROLL
+
+Create a simple payroll management module.
+
+Support:
+
+- Employee salary.
+- Salary period.
+- Advances.
+- Deductions.
+- Bonuses.
+- Attendance adjustments.
+- Amount payable.
+- Amount paid.
+- Payment date.
+- Payment method.
+
+Generate printable salary slips.
+
+Show employee salary history and outstanding salary payments.
+
+Restrict salary information to authorized employees.
+
+Do not implement unconfirmed tax or statutory payroll calculations.
+
+---
+
+# 20. EXAMINATIONS AND ACADEMIC PERFORMANCE
+
+Examination types:
+
+- Quiz.
+- Assignment.
+- Practical.
+- Midterm.
+- Final examination.
+- Project.
+- Oral test.
+
+Exam fields:
+
+- Exam name.
+- Course.
+- Batch.
+- Trainer.
+- Examination date.
+- Total marks.
+- Passing marks.
+- Examination type.
+
+Allow authorized trainers to enter marks.
+
+Automatically calculate:
+
+- Percentage.
+- Grade.
+- Pass/fail.
+- Batch average.
+- Highest marks.
+- Lowest marks.
+- Pass percentage.
+- Fail percentage.
+
+Make grading rules configurable.
+
+Record every authorized marks modification.
+
+---
+
+# 21. COURSE COMPLETION AND CERTIFICATES
+
+Monitor:
+
+- Students approaching completion.
+- Students completing courses.
+- Outstanding academic requirements.
+- Incomplete examinations.
+
+Generate certificates only after authorized approval.
+
+Certificate fields:
+
+- Unique certificate number.
+- Student name.
+- Course.
+- Completion date.
+- Issue date.
+- Authorized signature.
+- Official ITFI branding.
+
+Maintain certificate issuance history.
+
+---
+
+# 22. GERMAN AUSBILDUNG APPLICATION TRACKING
+
+Create a separate application-tracking module for ITFI's Ausbildung program.
+
+Make the program year configurable rather than permanently hardcoding 2026.
+
+Track:
+
+- Applicant details.
+- Contact information.
+- German language level.
+- B1/B2 progress.
+- Required documents.
+- Application stage.
+- Interview records.
+- Counseling notes.
+- Follow-up dates.
+- Application status.
+
+Allow conversion into a regular student record where appropriate.
+
+Keep this module separate from ordinary course enrollment.
+
+---
+
+# 23. DAILY, WEEKLY AND MONTHLY REPORTING ENGINE
+
+This is a top development priority.
+
+The owner must receive an accurate institutional performance report without manually combining data from multiple modules.
+
+## Daily report
+
+Include:
+
+**Student activity**
+- New admissions.
+- New enquiries.
+- New enrollments.
+- Withdrawals.
+- Course completions.
+
+**Student attendance**
+- Total scheduled.
+- Present.
+- Absent.
+- Late.
+- Leave.
+- Attendance percentage.
+
+**Staff activity**
+- Scheduled trainers.
+- Present trainers.
+- Absent trainers.
+- Late trainers.
+- Classes scheduled.
+- Classes conducted.
+- Cancelled classes.
+- Pending class reports.
+
+**Financial activity**
+- Cash collections.
+- Bank collections.
+- Easypaisa collections.
+- JazzCash collections.
+- Total verified collections.
+- Pending payment verification.
+- Expenses.
+- Outstanding fees.
+- Cash closing balance.
+
+**Academic activity**
+- Examinations conducted.
+- Marks entered.
+- Classes completed.
+- Course progress.
+
+**Management attention**
+- Overdue fees.
+- Low attendance.
+- Trainer absences.
+- Missed classes.
+- Unresolved payment verification.
+- Incomplete records.
+
+Generate an executive summary.
+
+## Weekly report
+
+Include:
+
+- Admissions.
+- Attendance.
+- Trainer attendance.
+- Fee collections.
+- Expenses.
+- Operating result.
+- Course performance.
+- Batch performance.
+- Fee defaulters.
+- Operational issues.
+- Previous-week comparison.
+
+## Monthly report
+
+Include:
+
+- New admissions.
+- Active students.
+- Course-wise enrollment.
+- Batch-wise enrollment.
+- Revenue collections.
+- Outstanding fees.
+- Expenses.
+- Payroll.
+- Net operating result.
+- Attendance trends.
+- Trainer performance indicators.
+- Academic performance.
+- Course completions.
+- Previous-month comparison.
+
+## Reporting accuracy
+
+Define each KPI's calculation.
+
+Use consistent date boundaries based on Asia/Karachi.
+
+Distinguish:
+
+- Event date.
+- Transaction date.
+- Verification date.
+- Report generation date.
+
+Never double-count transactions.
+
+Missing information must be displayed as unavailable or incomplete.
+
+Never fabricate missing data.
+
+## Report history
+
+Save generated reports.
+
+Support:
+
+- View.
+- PDF download.
+- Excel export.
+- CSV export.
+- Date comparison.
+- Search history.
+- Android sharing.
+
+---
+
+# 24. WHATSAPP AND ANDROID SHARING
+
+Implement lightweight WhatsApp report sharing.
+
+Use Android's supported share intents and WhatsApp click-to-chat mechanisms where appropriate.
+
+Workflow:
+
+1. Generate report.
+2. Preview report.
+3. Prepare a concise summary.
+4. Allow owner to select the recipient.
+5. Open WhatsApp with the prepared message.
+6. Allow the owner to send it.
+
+Support PDF sharing through Android's native sharing interface.
+
+Use secure temporary file URIs and FileProvider where required.
+
+Do not claim a message has been delivered merely because WhatsApp was opened.
+
+Do not automatically send sensitive financial reports to unauthorized recipients.
+
+Design for future WhatsApp Business Cloud API integration without requiring it in the initial version.
+
+Never expose API credentials.
+
+---
+
+# 25. HISTORICAL ANALYTICS
+
+Retain accessible historical information for at least six months, preferably longer according to the institute's retention policy.
+
+Provide filters:
+
+- Today.
+- Yesterday.
+- Last 7 days.
+- Last 30 days.
+- Last 3 months.
+- Last 6 months.
+- Last 12 months.
+- Current year.
+- Previous year.
+- All time.
+- Custom range.
+
+Support comparisons:
+
+- Current week versus previous week.
+- Current month versus previous month.
+- Current six months versus previous six months.
+- Current year versus previous year.
+
+Include historical:
+
+- Admissions.
+- Students.
+- Attendance.
+- Trainer attendance.
+- Revenue.
+- Expenses.
+- Course performance.
+- Batch performance.
+- Academic results.
+
+Inactive students, completed batches and former employees must remain available in relevant historical reports.
+
+---
+
+# 26. NOTIFICATIONS
+
+Create a practical role-aware notification center.
+
+Notify authorized users about:
+
+- New admissions.
+- Fee collection.
+- Pending payment verification.
+- Overdue fees.
+- Student attendance warnings.
+- Trainer absences.
+- Missed classes.
+- Upcoming examinations.
+- Incomplete attendance.
+- Pending class reports.
+- Upcoming batch completion.
+
+Include:
+
+- Read/unread status.
+- Categories.
+- Notification history.
+- Role-specific visibility.
+
+Avoid unnecessary notifications.
+
+---
+
+# 27. AUDIT LOGGING
+
+Maintain a reliable administrative audit trail.
+
+Record:
+
+- User ID.
+- Employee identity.
+- Action.
+- Module.
+- Record ID.
+- Timestamp.
+- Previous value where appropriate.
+- New value where appropriate.
+- Reason for sensitive corrections.
+
+Track:
+
+- Student changes.
+- Fee collection.
+- Payment verification.
+- Financial adjustments.
+- Refunds.
+- Expenses.
+- Attendance changes.
+- Marks changes.
+- Batch changes.
+- Trainer changes.
+- Permission modifications.
+
+Ordinary employees must not be able to alter or erase audit records.
+
+The owner must have access to audit history.
+
+---
+
+# 28. REPORT EXPORTS AND DOCUMENT GENERATION
+
+Support:
+
+- PDF.
+- Excel.
+- CSV.
+- Printing.
+- Android file sharing.
+
+Official documents must include:
+
+- ITFI logo.
+- Institute name.
+- Address.
+- Phone.
+- Report title.
+- Reporting period.
+- Generated date.
+- Generated by.
+- Summary.
+- Detailed records.
+- Totals.
+
+Create templates for:
+
+- Daily management report.
+- Monthly financial report.
+- Student attendance.
+- Trainer attendance.
+- Fee defaulters.
+- Course performance.
+- Batch performance.
+- Expenses.
+- Salary slips.
+- Payment receipts.
+- Examination results.
+- Certificates.
+
+Ensure correct PKR formatting and professional document layout.
+
+---
+
+# 29. GLOBAL SEARCH AND FILTERING
+
+Create global search across authorized records:
+
+- Students.
+- Student IDs.
+- Phone numbers.
+- Courses.
+- Batches.
+- Trainers.
+- Employees.
+- Payment receipts.
+- Expenses.
+- Examinations.
+
+Every module must support relevant:
+
+- Search.
+- Filters.
+- Sorting.
+- Pagination.
+
+Do not download the entire database into the Android device.
+
+Enforce authorization during search and data retrieval.
+
+---
+
+# 30. SYSTEM SETTINGS
+
+Create centralized administrative settings.
+
+**Institute**
+- Name.
+- Logo.
+- Address.
+- Phone.
+- Email.
+- Website.
+
+**Finance**
+- Currency.
+- Course fees.
+- Discounts.
+- Payment methods.
+- Receipt numbering.
+- Reporting periods.
+
+**Academic**
+- Attendance thresholds.
+- Grading rules.
+- Course categories.
+- Batch capacity.
+
+**Employees**
+- Roles.
+- Permissions.
+- Leave rules.
+- Salary periods.
+
+**Reports**
+- Daily report schedule.
+- Weekly report schedule.
+- Monthly report schedule.
+- Recipients.
+- Financial information visibility.
+
+Use PKR and Asia/Karachi as defaults.
+
+---
+
+# 31. SECURITY AND DATA PROTECTION
+
+Implement:
+
+- Firebase Authentication.
+- Firestore Security Rules.
+- Firebase Storage Rules.
+- Role-based authorization.
+- Secure document access.
+- Server-side validation.
+- Firebase App Check where supported.
+- Safe session handling.
+- Protected financial operations.
+- Protected examination records.
+- Audit logging.
+
+Never store plaintext passwords.
+
+Never embed private server credentials or unrestricted API keys in the Android application.
+
+Never trust client-provided user roles or financial totals.
+
+Restrict personal information according to employee permissions.
+
+Implement a documented backup and restoration strategy.
+
+Provide authorized data exports.
+
+Test security rules against unauthorized access scenarios.
+
+Do not claim backups are operational until the backup configuration has actually been verified.
+
+---
+
+# 32. PERFORMANCE AND QUALITY REQUIREMENTS
+
+The application must be optimized for everyday institutional use.
+
+Requirements:
+
+- Fast navigation.
+- Efficient Firestore queries.
+- Pagination.
+- Lazy lists.
+- Reusable composables.
+- Proper loading states.
+- Empty states.
+- Error states.
+- Form validation.
+- Crash-resistant workflows.
+- Responsive layouts.
+- Efficient image loading.
+- Background synchronization.
+- Accessible controls.
+
+Do not reload entire modules unnecessarily.
+
+Do not create duplicate listeners.
+
+Avoid excessive database reads.
+
+Use caching where appropriate.
+
+---
+
+# 33. TESTING AND ACCEPTANCE CRITERIA
+
+Before declaring any module complete, test its actual behavior.
+
+## Authentication
+- Login.
+- Logout.
+- Password reset.
+- Deactivated account.
+- Unauthorized access.
+
+## Academic operations
+- Student registration.
+- Student ID generation.
+- Enquiry conversion.
+- Course creation.
+- Batch creation.
+- Enrollment.
+- Trainer assignment.
+- Attendance.
+- Timetable.
+- Class reports.
+
+## Financial operations
+- Full payment.
+- Partial payment.
+- Installments.
+- Pending verification.
+- Approved payment.
+- Rejected payment.
+- Receipt generation.
+- Refund.
+- Reversal.
+- Expense entry.
+- Cashbook calculations.
+- Payroll.
+
+## Academic performance
+- Examination creation.
+- Marks entry.
+- Grade calculation.
+- Course completion.
+- Certificate generation.
+
+## Reporting
+- Daily report.
+- Weekly report.
+- Monthly report.
+- Six-month historical report.
+- PDF.
+- Excel.
+- CSV.
+- WhatsApp sharing.
+
+## Security
+- Role restrictions.
+- Unauthorized financial changes.
+- Unauthorized marks changes.
+- Storage access.
+- Audit logs.
+
+## Cross-module validation
+
+Test that changes in one module correctly update all dependent modules.
+
+Examples:
+
+- New enrollment updates student totals and batch enrollment.
+- Verified payment updates the correct enrollment balance and financial collections.
+- Attendance updates student and batch statistics.
+- Expense entry updates financial reports.
+- Marks entry updates academic analytics.
+- Course completion updates completion statistics.
+
+Use automated unit tests, integration tests and UI tests where practical.
+
+Fix compilation errors, runtime crashes, broken navigation and data inconsistencies.
+
+Never report a test as passed unless it has actually been executed successfully.
+
+---
+
+# 34. IMPLEMENTATION STRATEGY — STRICT DEVELOPMENT PHASES
+
+This application is too substantial to implement reliably by generating every module in one uncontrolled operation.
+
+Build it incrementally.
+
+## PHASE 1 — FOUNDATION
+
+Implement:
+
+- Native Android project.
+- Application architecture.
+- ITFI branding.
+- Material 3 design system.
+- Navigation.
+- Firebase integration.
+- Authentication.
+- Role-based access.
+- Database foundation.
+- Initial dashboard structure.
+
+## PHASE 2 — ACADEMIC MANAGEMENT
+
+Implement:
+
+- Students.
+- Admissions.
+- Enquiries.
+- Courses.
+- Batches.
+- Employees.
+- Trainers.
+- Timetable.
+
+## PHASE 3 — DAILY OPERATIONS
+
+Implement:
+
+- Student attendance.
+- Trainer attendance.
+- Leave requests.
+- Class reports.
+- Operational notifications.
+
+## PHASE 4 — FINANCIAL MANAGEMENT
+
+Implement:
+
+- Fee records.
+- Installments.
+- Payment proofs.
+- Payment verification.
+- Receipts.
+- Expenses.
+- Cashbook.
+- Payroll.
+
+## PHASE 5 — ACADEMIC PERFORMANCE
+
+Implement:
+
+- Examinations.
+- Marks.
+- Results.
+- Course completion.
+- Certificates.
+
+## PHASE 6 — MANAGEMENT INTELLIGENCE
+
+Implement:
+
+- Live management dashboard.
+- Daily reports.
+- Weekly reports.
+- Monthly reports.
+- Historical analytics.
+- Financial comparisons.
+- Management alerts.
+
+## PHASE 7 — ADDITIONAL FEATURES
+
+Implement:
+
+- Ausbildung tracking.
+- Advanced notifications.
+- Audit history.
+- PDF and Excel exports.
+- WhatsApp sharing.
+- Administrative settings.
+
+## PHASE 8 — PRODUCTION VALIDATION
+
+Perform:
+
+- Security testing.
+- Database integrity testing.
+- Financial reconciliation testing.
+- Offline synchronization testing.
+- Performance optimization.
+- Device testing.
+- Backup validation.
+- Final release preparation.
+
+---
+
+# 35. STRICT AI DEVELOPMENT RULES
+
+These instructions are mandatory throughout development.
+
+1. Maintain one consistent Android project.
+2. Do not recreate the project from scratch when adding a module.
+3. Do not replace working functionality with mockups.
+4. Do not remove existing features without explicit authorization.
+5. Do not change established database structures unnecessarily.
+6. Preserve existing navigation and design conventions.
+7. Reuse existing models, repositories and components.
+8. Implement actual Firebase operations.
+9. Do not use hardcoded production statistics.
+10. Do not use fake login credentials.
+11. Do not generate fabricated financial records.
+12. Do not silently ignore errors.
+13. Do not create nonfunctional buttons.
+14. Do not claim successful operations without backend confirmation.
+15. Do not bypass role permissions.
+16. Do not delete historical financial information.
+17. Do not compromise security to simplify implementation.
+18. Do not introduce unnecessary features.
+19. Do not sacrifice correctness for visual appearance.
+20. Do not declare the project production-ready without testing.
+
+If a required external configuration is missing, explain exactly what is required.
+
+If a feature cannot be fully implemented in the current environment, clearly identify the limitation and implement the remaining supported functionality.
+
+Never pretend an integration is operational when it is not.
+
+---
+
+# 36. FIRST EXECUTION INSTRUCTION
+
+Begin by understanding the complete ITFI ERP requirements above.
+
+Do not attempt to generate all 30 modules simultaneously.
+
+Your first implementation task is:
+
+**PHASE 1 — NATIVE ANDROID FOUNDATION.**
+
+Before implementation:
+
+1. Establish the native Kotlin and Jetpack Compose project.
+2. Design the complete package and architectural structure.
+3. Establish the Material 3 design system.
+4. Integrate the supplied ITFI logo.
+5. Design the professional login interface.
+6. Create the role-aware navigation architecture.
+7. Configure Firebase Authentication and Firestore.
+8. Establish secure role and permission handling.
+9. Create the initial management dashboard structure.
+10. Establish the core database models and repository architecture.
+
+Then implement and validate Phase 1.
+
+Do not merely return a plan or a list of proposed files. Actually create and modify the project files using the available development environment.
+
+After implementation, provide a concise engineering report containing:
+
+- Files created.
+- Files modified.
+- Architecture implemented.
+- Firebase services configured.
+- Features that actually work.
+- Tests executed and their results.
+- Remaining configuration requirements.
+- Known limitations.
+
+Preserve the project so that the next development phase can continue without rebuilding the foundation.
+
+**Do not start Phase 2 until Phase 1 has been implemented and its critical tests have passed.**
+
+---
+
+# FINAL PRODUCT STANDARD
+
+The final application must be a reliable, professional native Android ERP designed specifically for ITFI Institute.
+
+The owner should be able to understand the complete institutional situation through accurate, connected information:
+
+- How many students are registered?
+- How many are currently active?
+- How many new students joined?
+- Are classes being conducted properly?
+- Are students attending?
+- Are trainers attending?
+- How much money has actually been collected?
+- How much money has been spent?
+- How much fee remains outstanding?
+- Which courses are performing well?
+- Which batches require attention?
+- What is the institute's financial position?
+- How is the institute performing compared with previous periods?
+
+The system must connect all these answers to actual, verifiable database records.
+
+**The objective is not simply to create a student management application.**
+
+**The objective is to digitally manage, monitor, measure and improve the entire operation of ITFI Institute through one centralized native Android enterprise management system.**
+
+Begin with Phase 1 now.

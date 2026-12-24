@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted marker document granting Owner/Super Admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID of the administrator." },
+        "email": { "type": "string", "description": "Verified email address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()." }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Internal ITFI employee authentication and RBAC profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID." },
+        "email": { "type": "string", "description": "Employee email." },
+        "displayName": { "type": "string", "description": "Full employee name." },
+        "phone": { "type": "string", "description": "Optional Pakistani contact number." },
+        "department": { "type": "string", "description": "Assigned department." },
+        "role": {
+          "type": "string",
+          "enum": ["OWNER", "ADMIN", "ACCOUNTANT", "RECEPTIONIST", "TRAINER", "CUSTOM", "PENDING"],
+          "description": "Server-protected role code."
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": ["ACTIVE", "PENDING_APPROVAL", "DEACTIVATED"],
+          "description": "Lifecycle status."
+        },
+        "permissions": { "type": "array", "description": "Bounded list of permission codes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()." }
+      },
+      "required": ["uid", "email", "displayName", "role", "accountStatus", "permissions", "createdAt", "updatedAt"]
+    },
+    "RoleDefinition": {
+      "title": "RoleDefinition",
+      "description": "Configurable role definition supporting custom employee roles.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "permissions": { "type": "array" },
+        "builtIn": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "permissions", "builtIn", "createdAt", "updatedAt"]
+    },
+    "InstituteSettings": {
+      "title": "InstituteSettings",
+      "description": "Centralized ITFI Institute configuration defaults (PKR, Asia/Karachi).",
+      "type": "object",
+      "properties": {
+        "instituteName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "website": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "currencySymbol": { "type": "string" },
+        "timezone": { "type": "string" },
+        "dateFormat": { "type": "string" },
+        "attendanceWarningThreshold": { "type": "integer" },
+        "ausbildungProgramYear": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteName", "address", "phone", "email", "currencyCode", "timezone", "updatedAt"]
+    },
+    "CourseRecord": {
+      "title": "CourseRecord",
+      "description": "Editable ITFI course catalogue entry with configurable duration fee options in paisa.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ARCHIVED"] },
+        "feeOneMonthPaisa": { "type": "integer" },
+        "feeTwoMonthsPaisa": { "type": "integer" },
+        "feeThreeMonthsPaisa": { "type": "integer" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "category", "status", "feeOneMonthPaisa", "feeTwoMonthsPaisa", "feeThreeMonthsPaisa", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Core student registry record with unique ITFI-YYYY-NNNN identifier.",
+      "type": "object",
+      "properties": {
+        "studentCode": { "type": "string" },
+        "fullName": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "phone": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "city": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED", "WITHDRAWN", "ARCHIVED"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentCode", "fullName", "fatherName", "phone", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "BatchRecord": {
+      "title": "BatchRecord",
+      "description": "Scheduled batch belonging to a course with trainer and capacity metadata.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "courseId": { "type": "string" },
+        "trainerUid": { "type": "string" },
+        "classroom": { "type": "string" },
+        "capacity": { "type": "integer" },
+        "enrolledCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "UPCOMING", "COMPLETED", "CANCELLED"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "courseId", "trainerUid", "capacity", "enrolledCount", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "EnrollmentRecord": {
+      "title": "EnrollmentRecord",
+      "description": "Link between student, course, and batch holding immutable fee snapshot in paisa.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "durationMonths": { "type": "integer" },
+        "originalFeePaisa": { "type": "integer" },
+        "discountPaisa": { "type": "integer" },
+        "finalPayablePaisa": { "type": "integer" },
+        "verifiedPaidPaisa": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED", "WITHDRAWN"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "courseId", "batchId", "durationMonths", "originalFeePaisa", "discountPaisa", "finalPayablePaisa", "verifiedPaidPaisa", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "PaymentLedgerRecord": {
+      "title": "PaymentLedgerRecord",
+      "description": "Immutable financial payment record referencing an enrollment; corrections use reversal/adjustment.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string" },
+        "enrollmentId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "amountPaisa": { "type": "integer" },
+        "method": { "type": "string", "enum": ["CASH", "BANK_TRANSFER", "EASYPAISA", "JAZZCASH", "ONLINE", "OTHER"] },
+        "reference": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING_VERIFICATION", "VERIFIED", "REJECTED", "REVERSED"] },
+        "recordedByUid": { "type": "string" },
+        "verifiedByUid": { "type": "string" },
+        "reversalReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["receiptNumber", "enrollmentId", "studentId", "amountPaisa", "method", "verificationStatus", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "ExpenseLedgerRecord": {
+      "title": "ExpenseLedgerRecord",
+      "description": "Institutional expense voucher record; never deleted.",
+      "type": "object",
+      "properties": {
+        "voucherNumber": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amountPaisa": { "type": "integer" },
+        "method": { "type": "string" },
+        "recipient": { "type": "string" },
+        "recordedByUid": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVERSED"] },
+        "reversalReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voucherNumber", "category", "description", "amountPaisa", "method", "recipient", "recordedByUid", "status", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Batch/date/session student attendance record.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "attendanceDate": { "type": "string" },
+        "sessionKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LATE", "LEAVE"] },
+        "markedByUid": { "type": "string" },
+        "remarks": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "batchId", "attendanceDate", "sessionKey", "status", "markedByUid", "createdAt", "updatedAt"]
+    },
+    "AuditLogRecord": {
+      "title": "AuditLogRecord",
+      "description": "Append-only administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "module": { "type": "string" },
+        "recordId": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "module", "recordId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminMarker" }, "description": "Owner/Super Admin marker documents." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Employee authentication & RBAC profiles." },
+    "/roles/{roleId}": { "schema": { "$ref": "#/entities/RoleDefinition" }, "description": "Built-in and custom role permission templates." },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/InstituteSettings" }, "description": "Global ITFI Institute settings." },
+    "/courses/{courseId}": { "schema": { "$ref": "#/entities/CourseRecord" }, "description": "Editable course catalogue." },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/StudentRecord" }, "description": "Central student registry." },
+    "/batches/{batchId}": { "schema": { "$ref": "#/entities/BatchRecord" }, "description": "Course batches." },
+    "/enrollments/{enrollmentId}": { "schema": { "$ref": "#/entities/EnrollmentRecord" }, "description": "Student enrollments and fee snapshots." },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/PaymentLedgerRecord" }, "description": "Immutable payment ledger." },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/ExpenseLedgerRecord" }, "description": "Institutional expense vouchers." },
+    "/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Student attendance records." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLogRecord" }, "description": "Append-only audit trail." }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ITFI Institute",
+  "description": "Fee, enrolment, attendance, expense and staff management app for ITFI Institute of Computer and Languages (Kharian, Punjab, Pakistan) with offline attendance support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

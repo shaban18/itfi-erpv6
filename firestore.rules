@@ -1,0 +1,512 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isBootstrappedOwner() {
+      return isSignedIn() &&
+        request.auth.token.email == 'shaban635227@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+    function isOwner() {
+      return isBootstrappedOwner() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function isActiveUser() {
+      return hasUserDoc() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus == 'ACTIVE' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role != 'PENDING';
+    }
+    function isSuperAdminRole(r) {
+      return r == 'SUPER_ADMIN' || r == 'OWNER';
+    }
+    function isAdminOrOwner() {
+      return isOwner() || (isActiveUser() && (isSuperAdminRole(userRole()) || userRole() == 'ADMIN'));
+    }
+    function isHrOrAdmin() {
+      return isAdminOrOwner() || (isActiveUser() && userRole() == 'HR_MANAGER');
+    }
+    function isFinanceAuthorized() {
+      return isAdminOrOwner() || (isActiveUser() && userRole() == 'ACCOUNTANT');
+    }
+    function isAcademicStaff() {
+      return isAdminOrOwner() || (isActiveUser() && (
+        userRole() == 'RECEPTIONIST' ||
+        userRole() == 'TEACHER' ||
+        userRole() == 'TRAINER'
+      ));
+    }
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAdminMarker(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidUserAccount(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        isOptionalString(data, 'phone', 30) &&
+        isOptionalString(data, 'department', 80) &&
+        isOptionalString(data, 'employeeId', 128) &&
+        data.role in ['SUPER_ADMIN', 'OWNER', 'ADMIN', 'HR_MANAGER', 'ACCOUNTANT', 'RECEPTIONIST', 'TEACHER', 'TRAINER', 'STAFF', 'CUSTOM', 'PENDING'] &&
+        data.accountStatus in ['ACTIVE', 'PENDING_APPROVAL', 'DEACTIVATED'] &&
+        data.permissions is list && data.permissions.size() <= 60 &&
+        (data.permissions.size() == 0 || data.permissions[0] is string) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidInstituteSettings(data) {
+      return data.instituteName is string && data.instituteName.size() >= 2 && data.instituteName.size() <= 140 &&
+        isOptionalString(data, 'tagline', 180) &&
+        data.address is string && data.address.size() >= 4 && data.address.size() <= 240 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        isOptionalString(data, 'website', 160) &&
+        data.currencyCode is string && data.currencyCode.size() == 3 &&
+        isOptionalString(data, 'currencySymbol', 10) &&
+        data.timezone is string && data.timezone.size() >= 3 && data.timezone.size() <= 60 &&
+        isOptionalString(data, 'dateFormat', 30) &&
+        isOptionalString(data, 'workStartHHmm', 10) &&
+        isOptionalString(data, 'workEndHHmm', 10) &&
+        (!('lateGraceMinutes' in data) || (data.lateGraceMinutes is int && data.lateGraceMinutes >= 0 && data.lateGraceMinutes <= 180)) &&
+        (!('attendanceWarningThreshold' in data) || (data.attendanceWarningThreshold is int && data.attendanceWarningThreshold >= 1 && data.attendanceWarningThreshold <= 100)) &&
+        (!('ausbildungProgramYear' in data) || (data.ausbildungProgramYear is int && data.ausbildungProgramYear >= 2024 && data.ausbildungProgramYear <= 2050)) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEmployee(data) {
+      return data.employeeCode is string && data.employeeCode.size() >= 2 && data.employeeCode.size() <= 40 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+        data.role in ['SUPER_ADMIN', 'ADMIN', 'HR_MANAGER', 'ACCOUNTANT', 'RECEPTIONIST', 'TEACHER', 'STAFF'] &&
+        data.employmentStatus in ['ACTIVE', 'ON_LEAVE', 'INACTIVE'] &&
+        isOptionalString(data, 'department', 80) &&
+        isOptionalString(data, 'designation', 80) &&
+        isOptionalString(data, 'qualification', 160) &&
+        isOptionalString(data, 'joiningDate', 20) &&
+        isOptionalString(data, 'linkedAuthUid', 128) &&
+        isOptionalString(data, 'assignedCourses', 240) &&
+        isOptionalString(data, 'assignedBatches', 240) &&
+        data.monthlySalaryPaisa is int && data.monthlySalaryPaisa >= 0 &&
+        data.createdByUid is string && data.createdByUid.size() <= 128 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStaffAttendance(data) {
+      return data.employeeId is string && data.employeeId.size() >= 1 && data.employeeId.size() <= 128 &&
+        data.employeeName is string && data.employeeName.size() >= 2 && data.employeeName.size() <= 120 &&
+        data.attendanceDate is string && data.attendanceDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.monthKey is string && data.monthKey.matches('^\\d{4}-\\d{2}$') &&
+        data.status in ['PRESENT', 'ABSENT', 'LATE', 'HALF_DAY', 'LEAVE', 'HOLIDAY'] &&
+        isOptionalString(data, 'employeeCode', 40) &&
+        isOptionalString(data, 'department', 80) &&
+        isOptionalString(data, 'role', 30) &&
+        isOptionalString(data, 'authUid', 128) &&
+        isOptionalString(data, 'checkInTime', 10) &&
+        isOptionalString(data, 'checkOutTime', 10) &&
+        isOptionalString(data, 'remarks', 240) &&
+        isOptionalString(data, 'correctionReason', 300) &&
+        (!('lateMinutes' in data) || (data.lateMinutes is int && data.lateMinutes >= 0 && data.lateMinutes <= 1440)) &&
+        (!('earlyDepartureMinutes' in data) || (data.earlyDepartureMinutes is int && data.earlyDepartureMinutes >= 0 && data.earlyDepartureMinutes <= 1440)) &&
+        (!('workingMinutes' in data) || (data.workingMinutes is int && data.workingMinutes >= 0 && data.workingMinutes <= 1440)) &&
+        (!('correctionCount' in data) || (data.correctionCount is int && data.correctionCount >= 0)) &&
+        data.markedByUid is string && data.markedByUid.size() <= 128 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLeaveRequest(data) {
+      return data.employeeId is string && data.employeeId.size() >= 1 && data.employeeId.size() <= 128 &&
+        data.employeeName is string && data.employeeName.size() >= 2 && data.employeeName.size() <= 120 &&
+        data.authUid is string && data.authUid.size() <= 128 &&
+        data.leaveType in ['CASUAL', 'SICK', 'ANNUAL', 'EMERGENCY', 'UNPAID'] &&
+        data.startDate is string && data.startDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.endDate is string && data.endDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 300 &&
+        data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        isOptionalString(data, 'department', 80) &&
+        isOptionalString(data, 'reviewedByUid', 128) &&
+        isOptionalString(data, 'reviewRemarks', 240) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid == request.auth.uid &&
+        data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 160 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+        data.module is string && data.module.size() >= 2 && data.module.size() <= 60 &&
+        data.recordId is string && data.recordId.size() >= 1 && data.recordId.size() <= 128 &&
+        isOptionalString(data, 'reason', 300) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // --- /admins/{userId} ---
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isOwner());
+      allow list: if isBootstrappedOwner();
+      allow create, update: if isBootstrappedOwner() && isValidId(userId) && isValidAdminMarker(incoming());
+      allow delete: if false;
+    }
+
+    // --- /users/{userId} (Shared read for HR/Admin; self-read for everyone else) ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isHrOrAdmin());
+      allow list: if isHrOrAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().uid == request.auth.uid &&
+        incoming().keys().hasAll(['uid', 'email', 'displayName', 'role', 'accountStatus', 'permissions', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['uid', 'email', 'displayName', 'phone', 'department', 'employeeId', 'role', 'accountStatus', 'permissions', 'createdAt', 'updatedAt']) &&
+        isValidUserAccount(incoming()) &&
+        (
+          (isBootstrappedOwner() && isSuperAdminRole(incoming().role) && incoming().accountStatus == 'ACTIVE') ||
+          (incoming().role == 'PENDING' && incoming().accountStatus == 'PENDING_APPROVAL' && incoming().permissions.size() == 0)
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isOwner() ||
+          (isAdminOrOwner() && !isSuperAdminRole(incoming().role) && !isSuperAdminRole(existing().role)) ||
+          (request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().accountStatus == existing().accountStatus &&
+            incoming().permissions == existing().permissions &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'department', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+
+    // --- /settings/{settingId} ---
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (isOwner() || isActiveUser());
+      allow list: if isOwner() || isActiveUser();
+      allow create, update: if isAdminOrOwner() && isValidId(settingId) && isValidInstituteSettings(incoming());
+      allow delete: if false;
+    }
+
+    // --- /employees/{employeeId} (Shared for HR/Admin/Finance; self-profile for other active roles) ---
+    match /employees/{employeeId} {
+      allow get: if isValidId(employeeId) && (isHrOrAdmin() || isFinanceAuthorized() || (isActiveUser() && existing().linkedAuthUid == request.auth.uid));
+      allow list: if isHrOrAdmin() || isFinanceAuthorized() || (isActiveUser() && resource.data.linkedAuthUid == request.auth.uid);
+      allow create: if isHrOrAdmin() && isValidId(employeeId) && incoming().createdByUid == request.auth.uid && isValidEmployee(incoming());
+      allow update: if isHrOrAdmin() && isValidId(employeeId) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        isValidEmployee(incoming());
+      allow delete: if false;
+    }
+
+    // --- /staff_attendance/{recordId} (Shared for HR/Admin; self check-in/out for active staff) ---
+    match /staff_attendance/{recordId} {
+      allow get: if isValidId(recordId) && (isHrOrAdmin() || (isActiveUser() && existing().authUid == request.auth.uid));
+      allow list: if isHrOrAdmin() || (isActiveUser() && resource.data.authUid == request.auth.uid);
+      allow create: if isValidId(recordId) &&
+        (isHrOrAdmin() || (isActiveUser() && incoming().authUid == request.auth.uid)) &&
+        incoming().markedByUid == request.auth.uid &&
+        isValidStaffAttendance(incoming());
+      allow update: if isValidId(recordId) &&
+        isValidStaffAttendance(incoming()) &&
+        incoming().employeeId == existing().employeeId &&
+        incoming().attendanceDate == existing().attendanceDate &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isHrOrAdmin() ||
+          (isActiveUser() &&
+            existing().authUid == request.auth.uid &&
+            existing().checkInTime != '' &&
+            existing().checkOutTime == '' &&
+            incoming().checkOutTime != '' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['checkOutTime', 'earlyDepartureMinutes', 'workingMinutes', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // --- /leave_requests/{leaveId} (Shared for HR/Admin; self-only for other active staff) ---
+    match /leave_requests/{leaveId} {
+      allow get: if isValidId(leaveId) && (isHrOrAdmin() || (isActiveUser() && existing().authUid == request.auth.uid));
+      allow list: if isHrOrAdmin() || (isActiveUser() && resource.data.authUid == request.auth.uid);
+      allow create: if isActiveUser() && isValidId(leaveId) &&
+        incoming().authUid == request.auth.uid &&
+        incoming().status == 'PENDING' &&
+        isValidLeaveRequest(incoming());
+      allow update: if isHrOrAdmin() && isValidId(leaveId) &&
+        incoming().employeeId == existing().employeeId &&
+        incoming().authUid == existing().authUid &&
+        incoming().createdAt == existing().createdAt &&
+        isValidLeaveRequest(incoming());
+      allow delete: if false;
+    }
+
+    // --- /courses/{courseId} (Shared read for all active roles) ---
+    match /courses/{courseId} {
+      allow get, list: if isOwner() || isActiveUser();
+      allow create: if isAdminOrOwner() && isValidId(courseId) && incoming().createdByUid == request.auth.uid;
+      allow update: if isAdminOrOwner() && isValidId(courseId);
+      allow delete: if false;
+    }
+
+    // --- /students/{studentId} (Shared across academic & finance roles) ---
+    match /students/{studentId} {
+      allow get, list: if isAcademicStaff() || isFinanceAuthorized();
+      allow create: if isValidId(studentId) &&
+        (isAdminOrOwner() || (isActiveUser() && userRole() == 'RECEPTIONIST')) &&
+        incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(studentId) && (isAdminOrOwner() || isFinanceAuthorized() || (isActiveUser() && userRole() == 'RECEPTIONIST'));
+      allow delete: if false;
+    }
+
+    // --- /enquiries/{enquiryId} (Shared across academic staff) ---
+    match /enquiries/{enquiryId} {
+      allow get, list: if isAcademicStaff();
+      allow create: if isValidId(enquiryId) &&
+        (isAdminOrOwner() || (isActiveUser() && userRole() == 'RECEPTIONIST')) &&
+        incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(enquiryId) &&
+        (isAdminOrOwner() || (isActiveUser() && userRole() == 'RECEPTIONIST'));
+      allow delete: if false;
+    }
+
+    // --- /batches/{batchId} (Shared across academic & finance staff) ---
+    match /batches/{batchId} {
+      allow get, list: if isAcademicStaff() || isFinanceAuthorized();
+      allow create: if isAdminOrOwner() && isValidId(batchId) && incoming().createdByUid == request.auth.uid;
+      allow update: if isAdminOrOwner() && isValidId(batchId);
+      allow delete: if false;
+    }
+
+    // --- /attendance/{attendanceId} (Student attendance shared across academic staff) ---
+    match /attendance/{attendanceId} {
+      allow get, list: if isAcademicStaff();
+      allow create, update: if isValidId(attendanceId) && isAcademicStaff() && incoming().markedByUid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // --- /payments/{paymentId} (Shared across finance & reception; immutable receipt & amount) ---
+    match /payments/{paymentId} {
+      allow get, list: if isFinanceAuthorized() || (isActiveUser() && userRole() == 'RECEPTIONIST');
+      allow create: if isValidId(paymentId) &&
+        (isFinanceAuthorized() || (isActiveUser() && userRole() == 'RECEPTIONIST')) &&
+        incoming().recordedByUid == request.auth.uid &&
+        incoming().amountPaisa is int && incoming().amountPaisa > 0;
+      allow update: if isValidId(paymentId) &&
+        isFinanceAuthorized() &&
+        incoming().receiptNumber == existing().receiptNumber &&
+        incoming().amountPaisa == existing().amountPaisa &&
+        incoming().recordedByUid == existing().recordedByUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'verifiedByUid', 'reversalReason', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // --- /expenses/{expenseId} (Shared across finance; never deleted) ---
+    match /expenses/{expenseId} {
+      allow get, list: if isFinanceAuthorized();
+      allow create: if isValidId(expenseId) &&
+        isFinanceAuthorized() &&
+        incoming().recordedByUid == request.auth.uid &&
+        incoming().amountPaisa is int && incoming().amountPaisa > 0 &&
+        incoming().status == 'ACTIVE';
+      allow update: if isValidId(expenseId) &&
+        isFinanceAuthorized() &&
+        incoming().voucherNumber == existing().voucherNumber &&
+        incoming().amountPaisa == existing().amountPaisa &&
+        incoming().recordedByUid == existing().recordedByUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reversalReason', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // --- /payroll/{payrollId} (Shared across finance & HR/Admin) ---
+    match /payroll/{payrollId} {
+      allow get, list: if isFinanceAuthorized() || isHrOrAdmin();
+      allow create: if isValidId(payrollId) && (isFinanceAuthorized() || isHrOrAdmin()) && incoming().recordedByUid == request.auth.uid;
+      allow update: if isValidId(payrollId) && (isFinanceAuthorized() || isHrOrAdmin()) && incoming().employeeId == existing().employeeId;
+      allow delete: if false;
+    }
+
+    // --- /exams/{examId} & /exam_results/{resultId} ---
+    match /exams/{examId} {
+      allow get, list: if isAcademicStaff();
+      allow create, update: if isValidId(examId) && isAcademicStaff();
+      allow delete: if false;
+    }
+    match /exam_results/{resultId} {
+      allow get, list: if isAcademicStaff();
+      allow create, update: if isValidId(resultId) && isAcademicStaff() &&
+        incoming().recordedByUid == request.auth.uid &&
+        incoming().obtainedMarks is int && incoming().obtainedMarks >= 0 &&
+        incoming().totalMarks is int && incoming().totalMarks > 0 &&
+        incoming().obtainedMarks <= incoming().totalMarks;
+      allow delete: if false;
+    }
+
+    // --- /certificates/{certId}, /ausbildung_candidates/{id}, /notifications/{id} ---
+    match /certificates/{certId} {
+      allow get, list: if isAdminOrOwner() || (isActiveUser() && userRole() == 'RECEPTIONIST');
+      allow create, update: if isValidId(certId) && isAdminOrOwner();
+      allow delete: if false;
+    }
+    match /ausbildung_candidates/{candidateId} {
+      allow get, list: if isAdminOrOwner() || (isActiveUser() && userRole() == 'RECEPTIONIST');
+      allow create, update: if isValidId(candidateId) && (isAdminOrOwner() || (isActiveUser() && userRole() == 'RECEPTIONIST'));
+      allow delete: if false;
+    }
+    match /notifications/{notificationId} {
+      allow get, list: if isOwner() || isActiveUser();
+      allow create: if isValidId(notificationId) && isHrOrAdmin() && incoming().createdByUid == request.auth.uid;
+      allow delete: if isAdminOrOwner();
+    }
+
+    // --- /audit_logs/{logId} (Append-only; HR/Admin see all, others see own) ---
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && (isHrOrAdmin() || (isSignedIn() && existing().actorUid == request.auth.uid));
+      allow list: if isHrOrAdmin() || (isSignedIn() && resource.data.actorUid == request.auth.uid);
+      allow create: if isValidId(logId) && isSignedIn() && isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+
+    // --- /academic_sessions/{sessionId} ---
+    match /academic_sessions/{sessionId} {
+      allow get, list: if isOwner() || isActiveUser();
+      allow create, update: if isValidId(sessionId) && isAdminOrOwner();
+      allow delete: if false;
+    }
+
+    // --- /german_progress/{progressId} ---
+    match /german_progress/{progressId} {
+      allow get, list: if isAcademicStaff();
+      allow create, update: if isValidId(progressId) && isAcademicStaff();
+      allow delete: if false;
+    }
+
+    // --- /documents_meta/{docId} ---
+    match /documents_meta/{docId} {
+      allow get, list: if isAcademicStaff() || isFinanceAuthorized() || isHrOrAdmin();
+      allow create: if isValidId(docId) && (isAdminOrOwner() || isHrOrAdmin() || isFinanceAuthorized() || (isActiveUser() && userRole() == 'RECEPTIONIST')) &&
+        incoming().uploadedByUid == request.auth.uid;
+      allow update: if isValidId(docId) && isAdminOrOwner();
+      allow delete: if false;
+    }
+
+    // --- /inventory_assets/{assetId} ---
+    match /inventory_assets/{assetId} {
+      allow get, list: if isOwner() || isActiveUser();
+      allow create, update: if isValidId(assetId) && isAdminOrOwner();
+      allow delete: if false;
+    }
+
+    // --- Enterprise Double-Entry Accounting & Billing (Integer Paisa; strictly immutable posted ledger) ---
+    match /chart_of_accounts/{accountId} {
+      allow get, list: if isFinanceAuthorized();
+      allow create, update: if isValidId(accountId) && isAdminOrOwner();
+      allow delete: if false;
+    }
+
+    match /fee_plans/{planId} {
+      allow get, list: if isFinanceAuthorized() || (isActiveUser() && userRole() == 'RECEPTIONIST');
+      allow create, update: if isValidId(planId) && isFinanceAuthorized();
+      allow delete: if false;
+    }
+
+    match /invoices/{invoiceId} {
+      allow get, list: if isFinanceAuthorized() || (isActiveUser() && userRole() == 'RECEPTIONIST');
+      allow create: if isValidId(invoiceId) && isFinanceAuthorized() &&
+        incoming().totalPaisa is int && incoming().totalPaisa > 0;
+      allow update: if isValidId(invoiceId) && isFinanceAuthorized() &&
+        incoming().invoiceNumber == existing().invoiceNumber &&
+        incoming().totalPaisa == existing().totalPaisa;
+      allow delete: if false;
+    }
+
+    match /installments/{installmentId} {
+      allow get, list: if isFinanceAuthorized() || (isActiveUser() && userRole() == 'RECEPTIONIST');
+      allow create, update: if isValidId(installmentId) && isFinanceAuthorized() &&
+        incoming().amountPaisa is int && incoming().amountPaisa > 0;
+      allow delete: if false;
+    }
+
+    match /discounts_scholarships/{itemId} {
+      allow get, list: if isFinanceAuthorized();
+      allow create: if isValidId(itemId) && isFinanceAuthorized() &&
+        incoming().amountPaisa is int && incoming().amountPaisa > 0;
+      allow update: if isValidId(itemId) && isAdminOrOwner();
+      allow delete: if false;
+    }
+
+    match /payment_allocations/{allocId} {
+      allow get, list: if isFinanceAuthorized();
+      allow create: if isValidId(allocId) && isFinanceAuthorized() &&
+        incoming().allocatedPaisa is int && incoming().allocatedPaisa > 0;
+      allow update, delete: if false;
+    }
+
+    match /refunds/{refundId} {
+      allow get, list: if isFinanceAuthorized();
+      allow create: if isValidId(refundId) && isFinanceAuthorized() &&
+        incoming().amountPaisa is int && incoming().amountPaisa > 0;
+      allow update, delete: if false;
+    }
+
+    match /journal_entries/{entryId} {
+      allow get, list: if isFinanceAuthorized();
+      allow create: if isValidId(entryId) && isFinanceAuthorized() &&
+        incoming().totalDebitPaisa is int && incoming().totalCreditPaisa is int &&
+        incoming().totalDebitPaisa > 0 &&
+        incoming().totalDebitPaisa == incoming().totalCreditPaisa &&
+        incoming().status == 'POSTED' &&
+        incoming().createdByUid == request.auth.uid;
+      allow update, delete: if false;
+
+      match /lines/{lineId} {
+        allow get, list: if isFinanceAuthorized();
+        allow create: if isValidId(entryId) && isValidId(lineId) && isFinanceAuthorized();
+        allow update, delete: if false;
+      }
+    }
+
+    // --- /sync_operations/{opId} (Idempotency ledger; server/authenticated create only, immutable) ---
+    match /sync_operations/{opId} {
+      allow get: if isValidId(opId) && (isAdminOrOwner() || (isActiveUser() && existing().actorUid == request.auth.uid));
+      allow list: if isAdminOrOwner();
+      allow create: if isValidId(opId) && (isAdminOrOwner() || isActiveUser()) && incoming().actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

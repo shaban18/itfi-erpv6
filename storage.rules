@@ -1,0 +1,68 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global deny-by-default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwnerEmail() {
+      return isSignedIn() &&
+        request.auth.token.email == 'shaban635227@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+    function hasRole(roles) {
+      return isOwnerEmail() || (isSignedIn() && request.auth.token.role in roles && request.auth.token.active == true);
+    }
+    function isValidUploadSize() {
+      return request.resource != null && request.resource.size > 0 && request.resource.size <= 15 * 1024 * 1024;
+    }
+    function isAllowedMimeType() {
+      return request.resource.contentType.matches('application/pdf') ||
+        request.resource.contentType.matches('image/(jpeg|png|webp)') ||
+        request.resource.contentType.matches('text/csv') ||
+        request.resource.contentType.matches('application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document');
+    }
+
+    // Student documents (CNIC, admission forms, certificates)
+    match /itfi/students/{studentId}/{fileName} {
+      allow read: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN', 'RECEPTIONIST', 'TEACHER', 'TRAINER', 'ACCOUNTANT']);
+      allow create, update: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN', 'RECEPTIONIST']) &&
+        isValidUploadSize() && isAllowedMimeType() &&
+        fileName.matches('^[a-zA-Z0-9._\\-]{3,120}$');
+      allow delete: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN']);
+    }
+
+    // Staff & HR documents
+    match /itfi/staff/{employeeId}/{fileName} {
+      allow read: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN', 'HR_MANAGER']);
+      allow create, update: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN', 'HR_MANAGER']) &&
+        isValidUploadSize() && isAllowedMimeType() &&
+        fileName.matches('^[a-zA-Z0-9._\\-]{3,120}$');
+      allow delete: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN']);
+    }
+
+    // Financial receipts & expense vouchers (no client deletion allowed)
+    match /itfi/finance/{recordType}/{recordId}/{fileName} {
+      allow read: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN', 'ACCOUNTANT', 'RECEPTIONIST']);
+      allow create: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN', 'ACCOUNTANT', 'RECEPTIONIST']) &&
+        recordType in ['receipts', 'vouchers', 'payroll'] &&
+        isValidUploadSize() && isAllowedMimeType() &&
+        fileName.matches('^[a-zA-Z0-9._\\-]{3,120}$');
+      allow update, delete: if false;
+    }
+
+    // Ausbildung candidate dossiers
+    match /itfi/ausbildung/{candidateId}/{fileName} {
+      allow read: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN', 'RECEPTIONIST']);
+      allow create, update: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN', 'RECEPTIONIST']) &&
+        isValidUploadSize() && isAllowedMimeType() &&
+        fileName.matches('^[a-zA-Z0-9._\\-]{3,120}$');
+      allow delete: if hasRole(['SUPER_ADMIN', 'OWNER', 'ADMIN']);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ITFI Institute",
+  "description": "Enterprise Institute Management System for ITFI Institute of Computer and Languages (Kharian, Punjab, Pakistan) — managing students, batches, attendance, fees, expenses, staff, and receipts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
